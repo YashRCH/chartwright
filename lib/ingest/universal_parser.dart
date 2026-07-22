@@ -10,18 +10,20 @@ class ParseResult {
   final FileTypeCategory category;
   final String? duckDbCompatiblePath; // Path for CSV, JSON, Parquet
   final String? extractedText; // Extracted text for PDFs or text documents
+  final String fileName;
 
   ParseResult({
     required this.category,
     this.duckDbCompatiblePath,
     this.extractedText,
+    required this.fileName,
   });
 }
 
 class UniversalParser {
   /// Allows the user to pick a file and parses it based on its extension.
   static Future<ParseResult?> pickAndParseFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
+    FilePickerResult? result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['csv', 'json', 'parquet', 'xlsx', 'pdf', 'txt'],
     );
@@ -46,6 +48,7 @@ class UniversalParser {
         return ParseResult(
           category: FileTypeCategory.tabular,
           duckDbCompatiblePath: filePath,
+          fileName: p.basename(filePath),
         );
 
       // Excel Files (Requires conversion to CSV for DuckDB)
@@ -54,6 +57,7 @@ class UniversalParser {
         return ParseResult(
           category: FileTypeCategory.tabular,
           duckDbCompatiblePath: tempCsvPath,
+          fileName: p.basename(filePath),
         );
 
       // PDF and Text Files (For Flashcards / Flowcharts)
@@ -62,16 +66,21 @@ class UniversalParser {
         return ParseResult(
           category: FileTypeCategory.text,
           extractedText: text,
+          fileName: p.basename(filePath),
         );
+
+      // Plain Text
       case '.txt':
+      case '.md':
         final text = await File(filePath).readAsString();
         return ParseResult(
           category: FileTypeCategory.text,
           extractedText: text,
+          fileName: p.basename(filePath),
         );
 
       default:
-        return ParseResult(category: FileTypeCategory.unknown);
+        return ParseResult(category: FileTypeCategory.unknown, fileName: p.basename(filePath));
     }
   }
 }

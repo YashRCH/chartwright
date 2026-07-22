@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'ui/theme.dart';
+import 'ui/screens/demo_screen.dart';
 
 void main() {
   runApp(
@@ -19,8 +20,8 @@ class ChartwrightApp extends StatelessWidget {
       title: 'Chartwright',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: const ChartwrightHome(),
+      themeMode: ThemeMode.light, // Forced light mode for newspaper look
+      home: const DemoScreen(),
       debugShowCheckedModeBanner: false,
     );
   }
