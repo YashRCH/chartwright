@@ -8,7 +8,7 @@
 PRODUCT_NAME = chartwright
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = dev.chartwright.chartwright
+PRODUCT_BUNDLE_IDENTIFIER = chartWright.com
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 dev.chartwright. All rights reserved.

@@ -45,7 +45,7 @@ class DuckDbService {
   /// This ensures the LLM gets metadata but never raw row values.
   static List<SchemaColumn> getTableSchema(String tableName) {
     init();
-    final result = _conn!.fetch("DESCRIBE $tableName;");
+    final result = _conn!.fetch('DESCRIBE "$tableName";');
     
     List<SchemaColumn> schema = [];
     final names = result['column_name'];

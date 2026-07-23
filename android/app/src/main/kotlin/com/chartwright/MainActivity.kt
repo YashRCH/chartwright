@@ -1,4 +1,4 @@
-package dev.chartwright.chartwright
+package com.chartwright
 
 import io.flutter.embedding.android.FlutterActivity
 

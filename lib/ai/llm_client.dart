@@ -52,7 +52,12 @@ class LlmClient {
 
     if (response.statusCode == 200) {
       final jsonResponse = jsonDecode(response.body);
-      final text = jsonResponse['candidates'][0]['content']['parts'][0]['text'];
+      String text = jsonResponse['candidates'][0]['content']['parts'][0]['text'];
+      
+      if (expectJson) {
+        text = text.replaceAll('```json', '').replaceAll('```', '').trim();
+      }
+      
       return text;
     } else {
       throw Exception('Failed to generate content: ${response.statusCode} - ${response.body}');

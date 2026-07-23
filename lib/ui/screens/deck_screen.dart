@@ -34,7 +34,7 @@ class DeckScreen extends StatelessWidget {
                       : _buildPptSlide(context, cards[i], i),
                 );
               }
-              ExportService.shareAsPdf(pages, 'chartwright_deck_${DateTime.now().millisecondsSinceEpoch}');
+              ExportService.shareAsPdf(pages, 'chartwright_deck_${DateTime.now().millisecondsSinceEpoch}', context);
             },
           )
         ],

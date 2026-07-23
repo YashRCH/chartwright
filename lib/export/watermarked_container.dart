@@ -12,9 +12,8 @@ class WatermarkedContainer extends StatelessWidget {
       color: Colors.white, // Standardize on white background for exports
       padding: const EdgeInsets.all(16.0),
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Wrap content tightly
         children: [
-          child,
+          Expanded(child: child),
           const SizedBox(height: 16),
           // Watermark Banner
           Container(

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1007544385220",
+    "project_id": "chartwright-48e91",
+    "storage_bucket": "chartwright-48e91.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1007544385220:android:0e338911f8a87c0cccd391",
+        "android_client_info": {
+          "package_name": "chartWright.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPbKq7K55-528iDBcfyERStsKaYVRTeEo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

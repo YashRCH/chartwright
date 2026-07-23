@@ -1,61 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../charts/chart_renderer.dart';
-import '../../ingest/universal_parser.dart';
 import '../../orchestrator/orchestrator.dart';
 import '../../models/chart_spec.dart';
 
 class VisualizeDataScreen extends StatefulWidget {
-  const VisualizeDataScreen({super.key});
+  final String tableName;
+  final String parsedFileName;
+  
+  const VisualizeDataScreen({
+    super.key, 
+    required this.tableName,
+    required this.parsedFileName,
+  });
 
   @override
   State<VisualizeDataScreen> createState() => _VisualizeDataScreenState();
 }
 
 class _VisualizeDataScreenState extends State<VisualizeDataScreen> {
-  bool _isLoading = false;
   bool _isAnalyzing = false;
-  String? _parsedFileName;
-  String? _tableName;
-
   final TextEditingController _queryController = TextEditingController();
   ChartSpec? _chartSpec;
   
   // Interactive Slider State
   List<double>? _valueOverrides;
 
-  Future<void> _handleUpload() async {
-    setState(() => _isLoading = true);
-    try {
-      final result = await UniversalParser.pickAndParseFile();
-      if (result != null && result.category == FileTypeCategory.tabular && result.duckDbCompatiblePath != null) {
-        final tableName = result.fileName.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
-        await Orchestrator.ingestData(result.duckDbCompatiblePath!, tableName);
-        
-        setState(() {
-          _parsedFileName = result.fileName;
-          _tableName = tableName;
-          _chartSpec = null;
-          _valueOverrides = null;
-        });
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a structured dataset (CSV, JSON, Parquet)')));
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
   Future<void> _handleAnalyze() async {
-    if (_tableName == null || _queryController.text.isEmpty) return;
+    if (_queryController.text.isEmpty) return;
     
     setState(() {
       _isAnalyzing = true;
@@ -65,7 +37,7 @@ class _VisualizeDataScreenState extends State<VisualizeDataScreen> {
     
     try {
       final query = _queryController.text;
-      final chartSpec = await Orchestrator.generateChart(_tableName!, query);
+      final chartSpec = await Orchestrator.generateChart(widget.tableName, query);
       
       if (mounted) {
         setState(() {
@@ -99,25 +71,20 @@ class _VisualizeDataScreenState extends State<VisualizeDataScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_tableName == null)
-              _buildUploadSection(isDark, borderColor),
-              
-            if (_tableName != null) ...[
-              _buildStatusRow(borderColor),
-              const SizedBox(height: 24),
-              _buildQueryBar(isDark, borderColor),
+            _buildStatusRow(borderColor),
+            const SizedBox(height: 24),
+            _buildQueryBar(isDark, borderColor),
+            const SizedBox(height: 32),
+            
+            if (_chartSpec != null) ...[
+              ChartRenderer(spec: _chartSpec!, valueOverrides: _valueOverrides),
               const SizedBox(height: 32),
-              
-              if (_chartSpec != null) ...[
-                ChartRenderer(spec: _chartSpec!, valueOverrides: _valueOverrides),
-                const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 16),
-                Text('INTERACTIVE CONTROLS', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                _buildSliders(),
-              ]
-            ],
+              const Divider(),
+              const SizedBox(height: 16),
+              Text('INTERACTIVE CONTROLS', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              _buildSliders(),
+            ]
           ],
         ),
       ),
@@ -129,7 +96,6 @@ class _VisualizeDataScreenState extends State<VisualizeDataScreen> {
     
     return Column(
       children: List.generate(_valueOverrides!.length, (index) {
-        // Find a reasonable max for the slider (e.g. 2x the original max value)
         final double maxVal = (_chartSpec!.yValues.fold<double>(0, (m, v) => v > m ? v : m)) * 2 + 100;
         
         return Padding(
@@ -172,58 +138,16 @@ class _VisualizeDataScreenState extends State<VisualizeDataScreen> {
     );
   }
 
-  Widget _buildUploadSection(bool isDark, Color borderColor) {
-    return InkWell(
-      onTap: _isLoading ? null : _handleUpload,
-      child: Container(
-        padding: const EdgeInsets.all(48.0),
-        decoration: BoxDecoration(
-          color: isDark ? Colors.grey[900] : Colors.grey[100],
-          border: Border.all(color: borderColor, width: 2),
-        ),
-        child: Column(
-          children: [
-            Icon(Icons.bar_chart, size: 64, color: isDark ? Colors.white70 : Colors.black87),
-            const SizedBox(height: 24),
-            Text(
-              _isLoading ? 'INGESTING...' : 'DROP DATASET HERE',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text('CSV, JSON, PARQUET', style: Theme.of(context).textTheme.labelSmall),
-            if (_isLoading) ...[
-              const SizedBox(height: 24),
-              const LinearProgressIndicator(),
-            ]
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildStatusRow(Color borderColor) {
     return Row(
       children: [
         Icon(Icons.dataset, size: 16, color: borderColor),
         const SizedBox(width: 8),
         Expanded(
-          child: Text('DATASET: ${_parsedFileName!.toUpperCase()}', 
+          child: Text('DATASET: ${widget.parsedFileName.toUpperCase()}', 
             style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
             overflow: TextOverflow.ellipsis,
           ),
-        ),
-        TextButton(
-          onPressed: () {
-            setState(() {
-              _parsedFileName = null;
-              _tableName = null;
-              _chartSpec = null;
-              _valueOverrides = null;
-              _queryController.clear();
-            });
-          },
-          child: Text('CHANGE', style: TextStyle(color: borderColor, fontWeight: FontWeight.bold)),
         ),
       ],
     );
